@@ -487,7 +487,12 @@ export function StormScene({ id, label }) {
       const rect = section.getBoundingClientRect();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const offsetY = -rect.top;
+      // Only strike once the storm fills most of the screen. While its top
+      // edge is still peeking in below the garden, a bolt drawn from the
+      // viewport's top would be clipped to that strip, leaving just its
+      // glowing zig-zag tips flashing along the bottom of the garden.
+      if (rect.top > vh * 0.3 || rect.bottom < vh * 0.6) return;
+      const offsetY = Math.max(0, -rect.top);
 
       // Each "strike" is 1-3 forks within ~80px of each other, so it
       // reads as a real lightning bolt rather than a single hairline.
