@@ -34,6 +34,7 @@ export default defineConfig({
         'projects-stickers-from-roblox': resolve(__dirname, 'projects/stickers-from-roblox/index.html'),
         'projects-working-with-coding-agents': resolve(__dirname, 'projects/working-with-coding-agents/index.html'),
         'projects-privacy': resolve(__dirname, 'projects/privacy/index.html'),
+        'projects-oklahoma-land-maps': resolve(__dirname, 'projects/oklahoma-land-maps/index.html'),
         'projects-terms': resolve(__dirname, 'projects/terms/index.html'),
       },
     },

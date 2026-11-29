@@ -1535,6 +1535,51 @@ MoodAssetIds.Ids = {
       },
     ],
   },
+  // ---------------------------------------------------------------------------
+  // Oklahoma Land Maps — a shop page: the maps, and an order form
+  // ---------------------------------------------------------------------------
+  {
+    slug: 'oklahoma-land-maps',
+    kicker: 'Shop · 2026',
+    title: 'Oklahoma Land Maps',
+    tagline:
+      "A watercolor-style map of your own Oklahoma land, generated from public records: the wells and roads, the grasses, brush and trees that grow there, and the quarter lines as they were surveyed.",
+    palette: 'dusk',
+    href: '/projects/oklahoma-land-maps/',
+    highlights: [
+      { label: 'Counties', value: 'all 77 in Oklahoma' },
+      { label: 'Made from', value: 'public land records' },
+      { label: 'Prints', value: '9×11 to 16×20, framed' },
+    ],
+    content: [
+      {
+        type: 'paragraph',
+        text:
+          "My mom grew up in Oklahoma, and she has land there, passed down through generations since the homesteading days. I made her a painted map of it from public records, and now I make them for anyone's Oklahoma land.",
+      },
+      {
+        type: 'gallery',
+        columns: 2,
+        shots: [
+          { src: '/projects/oklahoma-land-maps/map-sw-quarter.jpg', alt: 'A watercolor-style map of a quarter section in Dewey County, Oklahoma', caption: 'The Southwest Quarter of Section 1, Dewey County' },
+          { src: '/projects/oklahoma-land-maps/map-sw-quarter-detail.jpg', alt: 'Detail: two old test wells among the brush', caption: 'Every well is lettered from its record' },
+        ],
+      },
+      {
+        type: 'land-order',
+        title: 'Order a map of your land',
+        intro: "Choose your land from the lists (or scan the code on your postcard and it's chosen for you), pick a format, and check out.",
+        index: '/projects/oklahoma-land-maps/ok-land-index.json',
+        shop: 'https://bitwiseandrea.myshopify.com',
+        formats: [
+          { name: 'Digital file', price: '49', variant: '48018751225945' },
+          { name: '9×11 print', price: '79', variant: '48018751258713' },
+          { name: '16×20 print', price: '129', variant: '48018751291481' },
+          { name: '16×20 framed, red oak', price: '249', variant: '48018751324249' },
+        ],
+      },
+    ],
+  },
 ];
 
 export function getProject(slug) {

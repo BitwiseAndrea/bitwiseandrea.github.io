@@ -45,6 +45,7 @@
 //   { type: 'table',     caption?, columns: [{ key, label }], rows: [{ [key]: text }] }
 //   { type: 'details',   summary, body: [ContentBlock] }   // collapsible <details> element
 //   { type: 'rule' }
+//   { type: 'land-order', index, shop, formats: [{ name, price, variant }] }   // see LandOrder.jsx
 //
 // Inline markdown supported inside `text`/`caption`/list items:
 //   **bold**   *italic*   `code`   [label](url)
@@ -53,6 +54,7 @@ import React, { useEffect, useState } from 'react';
 import PaintedSky from './components/PaintedSky.jsx';
 import SilhouetteMountains from './components/SilhouetteMountains.jsx';
 import GentleFireflies from './components/GentleFireflies.jsx';
+import LandOrder from './components/LandOrder.jsx';
 
 // -----------------------------------------------------------------------------
 // Shiki highlighter (lazy, singleton, narrow bundle)
@@ -428,6 +430,8 @@ function ContentBlock({ block }) {
       );
     case 'rule':
       return <hr className="post__rule" aria-hidden="true" />;
+    case 'land-order':
+      return <LandOrder block={block} />;
     default:
       return null;
   }

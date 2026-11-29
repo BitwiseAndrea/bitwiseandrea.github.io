@@ -849,3 +849,102 @@
     margin-top: 8px;
   }
 }
+
+// --- land order form (LandOrder.jsx) ------------------------------------------
+.land-order {
+  margin: 28px 0;
+  padding: 28px clamp(18px, 4vw, 32px);
+  border: 1px solid rgba(255, 240, 196, 0.22);
+  border-radius: 18px;
+  background: rgba(8, 10, 30, 0.55);
+  backdrop-filter: blur(6px);
+  display: grid;
+  gap: 18px;
+}
+.land-order__title { margin: 0; font-weight: 400; font-size: clamp(24px, 3vw, 32px); }
+.land-order__intro { margin: 0; opacity: 0.82; line-height: 1.55; }
+.land-order__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 14px;
+}
+.land-order__field { display: grid; gap: 6px; }
+.land-order__label {
+  font-family: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.land-order__select {
+  position: relative;
+  display: block;
+  &::after {             // our own chevron, inset and centered
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-70%) rotate(45deg);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    padding: 11px 36px 11px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 240, 196, 0.28);
+    background: rgba(4, 5, 15, 0.6);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    &:focus-visible { outline: 2px solid rgba(255, 240, 196, 0.8); outline-offset: 2px; }
+    &:disabled { opacity: 0.45; }
+    option { color: #1b1230; }
+  }
+}
+.land-order__formats {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  legend { margin-bottom: 8px; }
+}
+.land-order__format {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 240, 196, 0.22);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  &.is-chosen { border-color: rgba(255, 240, 196, 0.9); background: rgba(255, 240, 196, 0.08); }
+  &:focus-within { outline: 2px solid rgba(255, 240, 196, 0.8); outline-offset: 2px; }
+}
+.land-order__format-price {
+  font-family: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  opacity: 0.85;
+}
+.land-order__buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.land-order__code {
+  margin: 0;
+  opacity: 0.85;
+  code { font-family: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace; color: #ffefc4; }
+}
+.land-order__buy--waiting { opacity: 0.45; cursor: not-allowed; }
