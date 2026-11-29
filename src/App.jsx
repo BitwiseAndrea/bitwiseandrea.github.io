@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import './styles/global.scss';
 
@@ -25,19 +25,28 @@ import {
   NightScene,
 } from './components/Scenes.jsx';
 
-const SECTIONS = [
-  { id: 'dawn',   label: 'Dawn' },
-  { id: 'day',    label: 'About' },
-  { id: 'desert', label: 'Tooling' },
-  { id: 'garden', label: 'Projects' },
-  { id: 'storm',  label: 'Skills' },
-  { id: 'night',  label: 'Contact' },
+// `path` is the address each section answers to: /projects opens the page
+// scrolled to the garden, and the address follows along as you scroll.
+// vite.config.js writes a copy of the page at each path for GitHub Pages.
+export const SECTIONS = [
+  { id: 'dawn',   label: 'Dawn',     path: '/' },
+  { id: 'day',    label: 'About',    path: '/about' },
+  { id: 'desert', label: 'Tooling',  path: '/tooling' },
+  { id: 'garden', label: 'Projects', path: '/projects' },
+  { id: 'storm',  label: 'Skills',   path: '/skills' },
+  { id: 'night',  label: 'Contact',  path: '/contact' },
 ];
+
+const sectionForPath = (pathname) => {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  return SECTIONS.find((s) => s.path === clean);
+};
 
 export default function App() {
   const lenisRef = useLenis();
   const [activeId, pinNavTo] = useScrollSpy(SECTIONS);
   const [constellationOpen, setConstellationOpen] = useState(false);
+  const followRef = useRef(false);   // the address follows the scroll only after the curtain lifts
 
   // While the curtain is up, lock the scroll so users land on the hero
   // instead of mid-way down if they refreshed.
@@ -56,7 +65,24 @@ export default function App() {
     const lenis = lenisRef.current;
     if (lenis) lenis.start();
     document.body.style.overflow = '';
-  }, [lenisRef]);
+    // Arrived at /projects (or another section's address): go there once the
+    // curtain lifts.
+    const target = sectionForPath(window.location.pathname);
+    const el = target && target.id !== SECTIONS[0].id ? document.getElementById(target.id) : null;
+    if (el) {
+      pinNavTo(target.id);
+      if (lenis) lenis.scrollTo(el, { offset: 0, immediate: true });
+      else el.scrollIntoView({ block: 'start' });
+    }
+    window.requestAnimationFrame(() => { followRef.current = true; });
+  }, [lenisRef, pinNavTo]);
+
+  // The address follows the section in view, without filling the history.
+  useEffect(() => {
+    const section = SECTIONS.find((s) => s.id === activeId);
+    if (!followRef.current || !section || window.location.pathname.replace(/\/+$/, '') === section.path.replace(/\/+$/, '')) return;
+    window.history.replaceState(null, '', section.path + window.location.search + window.location.hash);
+  }, [activeId]);
 
   const handleNavSelect = useCallback((id) => {
     const el = document.getElementById(id);

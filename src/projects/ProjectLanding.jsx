@@ -262,7 +262,7 @@ export default function ProjectLanding({ project }) {
       <footer className="project__footer">
         <span>© {new Date().getFullYear()} Andrea Fletcher</span>
         <span className="project__footer-sep" aria-hidden="true">·</span>
-        <a href="/" data-magnetic>back to the garden</a>
+        <a href="/projects" data-magnetic>back to the garden</a>
       </footer>
     </div>
   );

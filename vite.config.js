@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
+import { copyFileSync, mkdirSync } from 'node:fs';
 
 // https://vitejs.dev/config/
 //
@@ -18,8 +19,30 @@ import { resolve } from 'node:path';
 //
 // Adding a new project = "copy a projects/<slug>/ folder, add a data.js
 // entry, add an input here".
+// The home page's sections answer to their own addresses (/about, /tooling,
+// /projects, /skills, /contact; see SECTIONS in src/App.jsx). GitHub Pages
+// only serves files, so the build writes the home page at each of them, and
+// the dev server hands those paths the home page too.
+const SECTION_PATHS = ['about', 'tooling', 'projects', 'skills', 'contact'];
+const sectionPages = {
+  name: 'section-pages',
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      const path = (req.url || '').split('?')[0].replace(/\/+$/, '');
+      if (SECTION_PATHS.includes(path.slice(1))) req.url = '/index.html' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '');
+      next();
+    });
+  },
+  closeBundle() {
+    for (const p of SECTION_PATHS) {
+      mkdirSync(resolve(__dirname, 'dist', p), { recursive: true });
+      copyFileSync(resolve(__dirname, 'dist/index.html'), resolve(__dirname, 'dist', p, 'index.html'));
+    }
+  },
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), sectionPages],
   server: {
     port: 8000,
     open: true,
