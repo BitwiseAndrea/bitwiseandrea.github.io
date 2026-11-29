@@ -1544,7 +1544,7 @@ MoodAssetIds.Ids = {
     title: 'Oklahoma Land Maps',
     tagline:
       "A watercolor-style map of your own Oklahoma land, generated from public records: the wells and roads, the grasses, brush and trees that grow there, and the quarter lines as they were surveyed.",
-    palette: 'dusk',
+    palette: 'garden',   // the shop's look: a light garden (the storefront theme matches)
     href: '/projects/oklahoma-land-maps/',
     highlights: [
       { label: 'Counties', value: 'all 77 in Oklahoma' },
