@@ -47,6 +47,6 @@ the switch before committing.
 
 - **www.bitwiseandrea.com:** GitHub Pages (`CNAME`).
 - **maps.bitwiseandrea.com:** serves the Oklahoma Land Maps page through a Cloudflare Worker
-  (`cloudflare/maps-worker.js`, pasted into the Cloudflare dashboard). The page's canonical link points at www. Keep
+  (`cloudflare/maps-worker.js`; deploy with `wrangler deploy` from `cloudflare/`, route in `wrangler.toml`). The page's canonical link points at www. Keep
   that page's files under root paths (`/assets/`, `/projects/oklahoma-land-maps/`) so the Worker can pass them through.
 - **shop.bitwiseandrea.com:** the Shopify store (a DNS-only CNAME to `shops.myshopify.com`).

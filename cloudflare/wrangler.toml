@@ -1,0 +1,7 @@
+# The maps.bitwiseandrea.com Worker (maps-worker.js). Deploy from this folder:
+#   wrangler deploy
+name = "maps"
+main = "maps-worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [{ pattern = "maps.bitwiseandrea.com/*", zone_name = "bitwiseandrea.com" }]

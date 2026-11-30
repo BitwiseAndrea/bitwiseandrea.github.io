@@ -10,9 +10,8 @@
 //                                       -> fetched from www as they are
 //   anything else (/projects, /about…)  -> redirected to www, where it lives
 //
-// Deploy: Cloudflare dashboard -> Workers & Pages -> Create -> Worker, paste
-// this, then add the route maps.bitwiseandrea.com/* (needs a proxied DNS
-// record for `maps`).
+// Deploy: `wrangler deploy` in this folder (wrangler.toml holds the route
+// maps.bitwiseandrea.com/*; it needs a proxied DNS record for `maps`).
 
 const SITE = 'https://www.bitwiseandrea.com';
 const PAGE = '/projects/oklahoma-land-maps/';
