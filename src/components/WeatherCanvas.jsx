@@ -118,13 +118,7 @@ export default function WeatherCanvas() {
         const dominance = p.type === wTo ? blend : (p.type === wFrom ? 1 - blend : 0);
         const visible = inCurrentSet ? Math.min(1, dominance * 1.4 + 0.05) : 0;
         drawParticle(ctx, p, visible);
-        if (
-          p.dead
-          || !inCurrentSet
-          || p.y > window.innerHeight + 60
-          || p.x < -80
-          || p.x > window.innerWidth + 80
-        ) {
+        if (p.dead || !inCurrentSet || offscreen(p)) {
           particles.splice(k, 1);
           counts[p.type] = Math.max(0, (counts[p.type] || 1) - 1);
         }
@@ -230,6 +224,19 @@ function makeParticle(type) {
         life: 6 + Math.random() * 6, dead: false,
       };
   }
+}
+
+// Gone for good: wholly outside the viewport (by its drawn size) and heading
+// away. Particles that start off an edge and drift in (mist from the left,
+// rain from above) must not count as gone the moment they're born, or each is
+// drawn for one frame and removed, flashing at that edge.
+export function offscreen(p, w = window.innerWidth, h = window.innerHeight) {
+  const reach = p.size + 20;
+  return p.y - reach > h
+    || (p.x + reach < 0 && p.vx <= 0)
+    || (p.x - reach > w && p.vx >= 0)
+    || p.x < -reach - 600
+    || p.x > w + reach + 600;
 }
 
 function updateParticle(p, dt) {
