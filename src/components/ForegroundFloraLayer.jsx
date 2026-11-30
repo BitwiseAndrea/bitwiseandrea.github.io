@@ -24,6 +24,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { subscribe } from '../lib/scrollState.js';
+import { getSectionRange, getViewportSpan } from '../lib/scrollPlan.js';
 
 // =============================================================================
 // Lifecycle math
@@ -143,6 +144,32 @@ const GARDEN_TREE_WINDOW = {
   witherEnd:   0.84,
 };
 
+// The windows above are fallbacks for before the page is measured. Once it
+// is, each group's window comes from where its section really sits, so the
+// cacti are gone before the garden scrolls in and the trees only start
+// after, however long either section grows. `v` is one viewport of scroll;
+// per-plant offsets jitter by at most ~0.12 v.
+export function floraWindows(desert, garden, v) {
+  if (!desert || !garden || !(v > 0)) {
+    return { cactus: CACTUS_WINDOW, tree: GARDEN_TREE_WINDOW, jitter: 1 };
+  }
+  return {
+    cactus: {
+      growStart:   desert.start - 0.6 * v,
+      growEnd:     desert.start,
+      witherStart: desert.end - 0.7 * v,
+      witherEnd:   desert.end - 0.25 * v,
+    },
+    tree: {
+      growStart:   garden.start,
+      growEnd:     garden.start + 0.6 * v,
+      witherStart: garden.end - 0.7 * v,
+      witherEnd:   garden.end - 0.25 * v,
+    },
+    jitter: 5 * v,
+  };
+}
+
 // =============================================================================
 // Component
 // =============================================================================
@@ -178,9 +205,10 @@ export default function ForegroundFloraLayer() {
     }
 
     return subscribe(({ progress }) => {
+      const w = floraWindows(getSectionRange('desert'), getSectionRange('garden'), getViewportSpan());
       cacti.forEach((el, i) => {
         const cfg = DESERT_CACTI[i];
-        const win = shifted(CACTUS_WINDOW, cfg.offset);
+        const win = shifted(w.cactus, cfg.offset * w.jitter);
         const g = growthAt(progress, win);
         const wither = witheringAt(progress, win);
         const sx = 0.85 + 0.15 * g;
@@ -198,7 +226,7 @@ export default function ForegroundFloraLayer() {
 
       trees.forEach((el, i) => {
         const cfg = GARDEN_TREES[i];
-        const win = shifted(GARDEN_TREE_WINDOW, cfg.offset);
+        const win = shifted(w.tree, cfg.offset * w.jitter);
         const g = growthAt(progress, win);
         const wither = witheringAt(progress, win);
         const sx = 0.7 + 0.3 * g;

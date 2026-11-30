@@ -252,6 +252,7 @@ let resolved = fallbackResolved();
 // regardless of where the section's midpoint sits relative to neighbors.
 let sectionProgress = {};
 let sectionRanges = {};
+let viewportSpan = 0;   // one viewport height, as a fraction of total scroll
 
 function progressForAnchor(anchor, measurements, scrollMax) {
   if (anchor === 'page-start') return 0;
@@ -275,6 +276,7 @@ export function resolveLayout(measurements, scrollMax) {
     return;
   }
 
+  viewportSpan = typeof window === 'undefined' ? 0 : window.innerHeight / scrollMax;
   resolved = KEYFRAMES.map((kf) => ({
     ...kf,
     progress: progressForAnchor(kf.anchor, measurements, scrollMax),
@@ -293,6 +295,10 @@ export function resolveLayout(measurements, scrollMax) {
 
 export function getSectionProgress(id) {
   return sectionProgress[id] ?? 0;
+}
+
+export function getViewportSpan() {
+  return viewportSpan;
 }
 
 export function getSectionRange(id) {
