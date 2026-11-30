@@ -1578,6 +1578,13 @@ MoodAssetIds.Ids = {
           { name: '16×20 framed, red oak', price: '249', variant: '48018751324249' },
         ],
       },
+      { type: 'heading', level: 3, text: 'Sources' },
+      {
+        type: 'paragraph',
+        // From metescape's copy.toml [sources]; the licenses ask for the OpenStreetMap and Copernicus wording.
+        text:
+          "Made from public data: land cover from the USDA NASS Cropland Data Layer and USGS NLCD; elevation from USGS 3DEP; imagery contains modified Copernicus Sentinel data; roads, power lines and turbines © OpenStreetMap contributors (ODbL); wells from the Oklahoma Corporation Commission; soils and plants from USDA NRCS and USDA PLANTS; wildlife records from GBIF.",
+      },
     ],
   },
 ];
