@@ -1570,7 +1570,7 @@ MoodAssetIds.Ids = {
         title: 'Order a map of your land',
         intro: "Choose your land from the lists (or scan the code on your postcard and it's chosen for you), pick a format, and check out.",
         index: '/projects/oklahoma-land-maps/ok-land-index.json',
-        shop: 'https://bitwiseandrea.myshopify.com',
+        shop: 'https://shop.bitwiseandrea.com',
         formats: [
           { name: 'Digital file', price: '49', variant: '48018751225945' },
           { name: '9×11 print', price: '79', variant: '48018751258713' },
