@@ -326,6 +326,14 @@ export function interpolatePlan(progress) {
     to: b.name,
     segmentT: tLin,
 
+    // The two keyframe skies and how far between them: SkyLayer crossfades
+    // these instead of repainting a blended gradient every tick.
+    skyFrom: [a.skyTop, a.skyMid, a.skyBot],
+    skyTo: [b.skyTop, b.skyMid, b.skyBot],
+    skyT: t,
+    sunColorFrom: a.sunColor,
+    sunColorTo: b.sunColor,
+
     skyTop: lerpColor(a.skyTop, b.skyTop, t),
     skyMid: lerpColor(a.skyMid, b.skyMid, t),
     skyBot: lerpColor(a.skyBot, b.skyBot, t),

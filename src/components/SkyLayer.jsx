@@ -1,25 +1,30 @@
 // SkyLayer.jsx
 // -----------------------------------------------------------------------------
-// Fixed-position gradient that morphs through every keyframe of the page.
-// Three CSS custom properties (--sky-top/mid/bot) feed into a single
-// linear-gradient. We update them directly on every scroll tick — no React
-// re-render, no animation library, just style mutations.
+// Fixed-position sky that morphs through every keyframe of the page: the
+// keyframe skies on either side of the scroll position, crossfaded
+// (lib/crossfade.js). A full-screen gradient recoloured every tick repaints
+// the whole viewport every frame, which shows up as blocky tiles mid-scroll.
 
 import React, { useEffect, useRef } from 'react';
 import { subscribe } from '../lib/scrollState.js';
+import { crossfade } from '../lib/crossfade.js';
+
+const gradient = ([top, mid, bot]) => `linear-gradient(180deg, ${top} 0%, ${mid} 55%, ${bot} 100%)`;
 
 export default function SkyLayer() {
-  const ref = useRef(null);
+  const aRef = useRef(null);
+  const bRef = useRef(null);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    return subscribe(({ plan }) => {
-      el.style.setProperty('--sky-top', plan.skyTop);
-      el.style.setProperty('--sky-mid', plan.skyMid);
-      el.style.setProperty('--sky-bot', plan.skyBot);
-    });
+    if (!aRef.current || !bRef.current) return undefined;
+    const show = crossfade(aRef.current, bRef.current);
+    return subscribe(({ plan }) => show(gradient(plan.skyFrom), gradient(plan.skyTo), plan.skyT));
   }, []);
 
-  return <div ref={ref} className="layer sky-layer" aria-hidden="true" />;
+  return (
+    <div className="layer sky-layer" aria-hidden="true">
+      <div ref={aRef} className="sky-layer__sky" />
+      <div ref={bRef} className="sky-layer__sky" />
+    </div>
+  );
 }

@@ -11,6 +11,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { subscribe, getScrollState } from '../lib/scrollState.js';
+import { crossfade } from '../lib/crossfade.js';
 
 // Diameter (as a fraction of min(viewportW, viewportH)) the moon snaps to
 // when the constellation easter egg is open. Slightly larger than the
@@ -23,6 +24,8 @@ export default function CelestialLayer({ onMoonClick, frozen = false }) {
   const bodyRef = useRef(null);
   const haloRef = useRef(null);
   const craterRef = useRef(null);
+  const shadeRef = useRef(null);
+  const fillRefs = useRef([]);   // sun fill ×2, halo glow ×2 (crossfaded)
 
   // The frozen state is read inside the scroll-state subscription, so we
   // mirror it through a ref to avoid having to resubscribe on every toggle.
@@ -42,7 +45,18 @@ export default function CelestialLayer({ onMoonClick, frozen = false }) {
     const body = bodyRef.current;
     const halo = haloRef.current;
     const crater = craterRef.current;
-    if (!wrap || !body || !halo || !crater) return undefined;
+    if (!wrap || !body || !halo || !crater || !shadeRef.current || fillRefs.current.filter(Boolean).length < 4) return undefined;
+
+    // Colours crossfade between the keyframes' own (lib/crossfade.js), and
+    // the halo is its own layer: resizing or fading it costs no repaint.
+    // Rewriting gradients each tick repainted the sun and its several-
+    // viewports-wide halo every frame, showing as blocky tiles at dawn.
+    const [fillA, fillB, glowA, glowB] = fillRefs.current;
+    const showFill = crossfade(fillA, fillB);
+    const showGlow = crossfade(glowA, glowB, { seeThrough: true });
+    const fill = (c) => `radial-gradient(circle at 36% 36%, ${tint(c, 8)} 0%, ${c} 60%, ${tint(c, -18)} 100%)`;
+    const glow = (c) => `radial-gradient(circle, ${withAlpha(c, 1)} 0%, ${withAlpha(c, 0)} 70%)`;
+    let shadow = '';
 
     const apply = ({ plan }) => {
       const viewportMin = Math.min(window.innerWidth, window.innerHeight);
@@ -76,17 +90,20 @@ export default function CelestialLayer({ onMoonClick, frozen = false }) {
       wrap.style.height = `${refSize}px`;
       wrap.style.transform = `translate3d(${cx - refSize / 2}px, ${cy - refSize / 2}px, 0) scale(${scale})`;
 
-      body.style.background = `radial-gradient(circle at 36% 36%, ${tint(plan.sunColor, 8)} 0%, ${plan.sunColor} 60%, ${tint(plan.sunColor, -18)} 100%)`;
+      showFill(fill(plan.sunColorFrom), fill(plan.sunColorTo), plan.skyT);
       // Box-shadow is in the wrap's local (pre-scale) coordinate system, so
       // we use refSize here. The whole wrap then scales uniformly around
       // its center, taking the inset shadow with it, so the visible shadow
       // always reads at ~12%/8%/18% of the apparent moon diameter.
-      body.style.boxShadow = `inset -${refSize * 0.12}px -${refSize * 0.08}px ${refSize * 0.18}px rgba(60, 50, 30, ${0.05 + plan.sunCrater * 0.32})`;
+      const sh = `inset -${refSize * 0.12}px -${refSize * 0.08}px ${refSize * 0.18}px rgba(60, 50, 30, ${(0.05 + plan.sunCrater * 0.32).toFixed(3)})`;
+      if (sh !== shadow) { shadeRef.current.style.boxShadow = sh; shadow = sh; }
 
+      // The glow's strength was its gradient's alpha times its opacity; with
+      // the gradient at full alpha, all of it goes in the opacity.
       const haloAlpha = 0.18 + plan.sunGlow * 0.55;
-      halo.style.background = `radial-gradient(circle, ${withAlpha(plan.sunColor, haloAlpha)} 0%, ${withAlpha(plan.sunColor, 0)} 70%)`;
+      showGlow(glow(plan.sunColorFrom), glow(plan.sunColorTo), plan.skyT);
       halo.style.transform = `scale(${1.5 + plan.sunGlow * 1.6})`;
-      halo.style.opacity = `${0.4 + plan.sunGlow * 0.6}`;
+      halo.style.opacity = `${haloAlpha * (0.4 + plan.sunGlow * 0.6)}`;
 
       crater.style.opacity = `${plan.sunCrater}`;
 
@@ -199,8 +216,15 @@ export default function CelestialLayer({ onMoonClick, frozen = false }) {
         } : undefined}
         aria-hidden="true"
       >
-        <div ref={haloRef} className="celestial__halo" />
-        <div ref={bodyRef} className="celestial__body" />
+        <div ref={haloRef} className="celestial__halo">
+          <div ref={(el) => { fillRefs.current[2] = el; }} className="celestial__fill" />
+          <div ref={(el) => { fillRefs.current[3] = el; }} className="celestial__fill" />
+        </div>
+        <div ref={bodyRef} className="celestial__body">
+          <div ref={(el) => { fillRefs.current[0] = el; }} className="celestial__fill" />
+          <div ref={(el) => { fillRefs.current[1] = el; }} className="celestial__fill" />
+          <div ref={shadeRef} className="celestial__fill" />
+        </div>
         <div ref={craterRef} className="celestial__craters">
           <span style={{ left: '24%', top: '38%', width: '18%', height: '18%' }} />
           <span style={{ left: '58%', top: '26%', width: '10%', height: '10%' }} />
