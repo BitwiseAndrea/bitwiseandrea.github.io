@@ -20,6 +20,7 @@ const MAX_PARTICLES = 220;
 // the night reads as a sprinkle of lights, not a swarm.
 const PER_TYPE_CAP = {
   fireflies: 70,
+  mist: 9,   // a few wide fog banks, not a crowd of blobs
 };
 
 export default function WeatherCanvas() {
@@ -187,17 +188,18 @@ function makeParticle(type) {
         life: 1, dead: false,
       };
     case 'mist':
-      // Big translucent wisps drifting almost horizontally across the lower
-      // half of the viewport — the kind of low ground fog you'd find in a
-      // damp garden in the early afternoon.
+      // Low ground fog in a damp garden: a few wide, soft banks that gather
+      // where they are (fading in, not marching in from an edge), drift
+      // slowly sideways and thin out again.
       return {
-        type, x: -120 - Math.random() * 200, y: h * (0.5 + Math.random() * 0.45),
-        vx: 0.25 + Math.random() * 0.45, vy: -0.04 + Math.random() * 0.08,
+        type, x: Math.random() * w, y: h * (0.6 + Math.random() * 0.38),
+        vx: 0.05 + Math.random() * 0.15, vy: 0,
         rot: 0, vRot: 0,
-        size: 120 + Math.random() * 160,
-        hue: 150 + Math.random() * 30,
-        sway: 0.3 + Math.random() * 0.6, swayPhase: Math.random() * Math.PI * 2,
-        life: 1.2 + Math.random() * 1.4, dead: false,
+        size: 260 + Math.random() * 220,
+        hue: 0,
+        sway: 0.3 + Math.random() * 0.5, swayPhase: Math.random() * Math.PI * 2,
+        life: 1.4 + Math.random() * 1.2, dead: false,
+        age: 0, sprite: Math.floor(Math.random() * FOG_VARIANTS),
       };
     case 'droplets':
       // Vestigial; kept so older keyframes don't crash if they reference
@@ -239,6 +241,35 @@ export function offscreen(p, w = window.innerWidth, h = window.innerHeight) {
     || p.x > w + reach + 600;
 }
 
+// Fog banks are painted once, off screen, from many faint overlapping puffs
+// inside a soft envelope, then drawn as images: no hard ellipse edges, and
+// nothing heavy to draw per frame.
+const FOG_VARIANTS = 4;
+const fogBanks = [];
+function fogBank(i) {
+  if (fogBanks[i]) return fogBanks[i];
+  const W = 512, H = 160;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  for (let k = 0; k < 70; k += 1) {
+    // Puffs cluster toward the middle and sit low, like fog on the ground.
+    const u = (Math.random() + Math.random() + Math.random()) / 3 * 2 - 1;
+    const v = Math.random() * 0.7 + 0.15;
+    const x = W / 2 + u * W * 0.4;
+    const y = H * v;
+    const r = 22 + Math.random() * 48;
+    const fall = Math.max(0, 1 - u * u) * Math.sin(Math.PI * v);
+    const grad = g.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, `rgba(240, 246, 242, ${(0.16 * fall).toFixed(3)})`);
+    grad.addColorStop(1, 'rgba(240, 246, 242, 0)');
+    g.fillStyle = grad;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  fogBanks[i] = c;
+  return c;
+}
+
 function updateParticle(p, dt) {
   p.swayPhase += 0.04 * dt;
   switch (p.type) {
@@ -263,9 +294,9 @@ function updateParticle(p, dt) {
       p.y += p.vy * dt;
       break;
     case 'mist':
-      p.x += (p.vx + Math.sin(p.swayPhase * 0.5) * p.sway * 0.4) * dt;
-      p.y += (p.vy + Math.cos(p.swayPhase * 0.4) * 0.05) * dt;
-      p.life -= 0.0015 * dt;
+      p.age += dt;
+      p.x += (p.vx + Math.sin(p.swayPhase * 0.25) * p.sway * 0.15) * dt;
+      p.life -= 0.0012 * dt;
       if (p.life <= 0) p.dead = true;
       break;
     case 'droplets':
@@ -336,15 +367,11 @@ function drawParticle(ctx, p, alpha) {
       break;
     }
     case 'mist': {
-      const a = alpha * Math.min(1, p.life) * 0.32;
-      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, p.size);
-      grad.addColorStop(0, `hsla(${p.hue}, 18%, 94%, ${a})`);
-      grad.addColorStop(0.45, `hsla(${p.hue}, 16%, 90%, ${a * 0.6})`);
-      grad.addColorStop(1, `hsla(${p.hue}, 16%, 86%, 0)`);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, p.size, p.size * 0.4, 0, 0, Math.PI * 2);
-      ctx.fill();
+      // A pre-painted fog bank, faded in over ~4 s and out as its life ends.
+      const fadeIn = Math.min(1, p.age / 240);
+      ctx.globalAlpha = alpha * fadeIn * Math.min(1, p.life) * 0.55;
+      const bank = fogBank(p.sprite);
+      ctx.drawImage(bank, -p.size, -p.size * 0.3, p.size * 2, p.size * 0.6);
       break;
     }
     case 'droplets': {
